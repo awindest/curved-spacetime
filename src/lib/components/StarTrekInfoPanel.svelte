@@ -1465,6 +1465,17 @@
 		line-height: 1.1;
 		color: black;
 	}
+	.info-content h3.half-pill {
+		font-size: clamp(0.8rem, 3.4vw, 1.5rem);
+		letter-spacing: -0.01em;
+		line-height: 1.1;
+		min-height: 2.5rem;
+		align-items: center;
+		padding: 0.35rem 1rem;
+
+		/* padding: 0 0.9rem 0.4rem; */
+		/* clamp(0.85rem, 3.6vw, 1.5rem); */
+	}
 
 	.info-content h3.tldr {
 		color: var(--african-violet);
@@ -1741,9 +1752,12 @@
 		}
 
 		.hop,
-		.delta,
+		.banner .delta,
 		.close {
 			display: none;
+		}
+		.info-content h3.half-pill {
+			font-size: 1.1rem;
 		}
 	}
 
