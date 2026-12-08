@@ -1,0 +1,105 @@
+:root {
+	--bg: #02030a;
+	--ink: #e4e9ff;
+	--muted: #8d96bd;
+	--accent: #7fd8ff;
+	color-scheme: dark;
+	text-transform: uppercase;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	scroll-behavior: smooth;
+}
+
+body {
+	overflow: hidden;
+	background: var(--bg);
+	color: var(--ink);
+	font-family:
+		ui-sans-serif,
+		system-ui,
+		-apple-system,
+		'Segoe UI',
+		sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+.scene {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.scene.is-over-body {
+	cursor: pointer;
+}
+
+.scene.is-orbiting,
+.scene.is-dragging {
+	cursor: grabbing;
+}
+
+.caption,
+.hints {
+	position: fixed;
+	pointer-events: none;
+}
+
+.caption {
+	top: 2rem;
+	left: 2.25rem;
+	max-width: 24rem;
+}
+
+.caption h1 {
+	margin: 0 0 0.75rem;
+	font-size: 0.8rem;
+	font-weight: 600;
+	letter-spacing: 0.32em;
+	text-transform: uppercase;
+	color: var(--accent);
+}
+
+.caption .lede {
+	margin: 0;
+	font-size: 0.9rem;
+	line-height: 1.5;
+	color: var(--muted);
+}
+
+.fallback {
+	margin: 1.5rem 0 0;
+	font-size: 0.9rem;
+	color: #ffb36b;
+}
+
+@media (max-width: 40rem) {
+	.caption {
+		top: 1rem;
+		left: 1rem;
+		right: 1rem;
+	}
+
+	.caption .lede {
+		font-size: 0.8rem;
+	}
+
+	/* .hints {
+        gap: 0.25rem 1rem;
+        font-size: 0.7rem;
+    } */
+}

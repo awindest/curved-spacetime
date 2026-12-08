@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics of the curved-spacetime simulation</title>
+<style>
+:root {
+  --bg: #f5f7fa;
+  --ink: #16202e;
+  --muted: #55627a;
+  --rule: #cfd7e3;
+  --code-bg: #e7edf5;
+  --accent: #0a6a86;
+  color-scheme: light dark;
+}
+:root:not([data-theme="light"]) {
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d131d;
+    --ink: #dfe6f2;
+    --muted: #93a0b8;
+    --rule: #263248;
+    --code-bg: #172236;
+    --accent: #6cc7e4;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d131d;
+  --ink: #dfe6f2;
+  --muted: #93a0b8;
+  --rule: #263248;
+  --code-bg: #172236;
+  --accent: #6cc7e4;
+}
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); background: var(--bg); }
+body {
+  margin: 0 auto;
+  max-width: 46rem;
+  padding: 2.5rem 1.25rem 4rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1.0625rem/1.65 Charter, "Iowan Old Style", Georgia, "Times New Roman", serif;
+}
+h1, h2, h3 {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+h1 { font-size: 1.9rem; margin: 0 0 0.5rem; }
+h2 { font-size: 1.3rem; margin: 2.6rem 0 0.6rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.05rem; margin: 1.8rem 0 0.4rem; color: var(--accent); }
+p, ul { margin: 0.7rem 0; }
+li { margin: 0.35rem 0; }
+.lede { color: var(--muted); }
+a { color: var(--accent); }
+code {
+  font: 0.92em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  background: var(--code-bg);
+  padding: 0.08em 0.32em;
+  border-radius: 3px;
+}
+pre.eq {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--code-bg);
+  border-left: 3px solid var(--accent);
+  overflow-x: auto;
+  font: 0.95rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.wide { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font: 0.95rem/1.45 ui-sans-serif, system-ui, sans-serif; }
+caption { text-align: left; font-weight: 600; padding-bottom: 0.4rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--muted); }
+td:first-child { white-space: nowrap; }
+var { font-style: italic; }
+</style>
+</head>
+<body>
+<h1>Physics of the curved-spacetime simulation</h1>
+<p class="lede">The simulation is a physically motivated visualization, not a single consistent physical model. The orbital motion is Newtonian, the black-hole imaging borrows formulas from general relativity (GR), and the ripples are a heuristic. Lengths, times and masses are in the simulation’s own units, not SI. Symbols are defined in <a href="#variables">Part 2</a>.</p>
+
+<h2 id="part1">Part 1. The physics</h2>
+
+<h3>1. Orbital dynamics: softened Newtonian gravity</h3>
+<p>Bodies are point masses in the XZ plane. Each body is pulled by every other body through a softened (Plummer) potential:</p>
+<pre class="eq">Φ(r) = −G m / √(r² + ε²)
+a    =  G m d / (|d|² + ε²)^(3/2)</pre>
+<ul>
+  <li><strong>Softening:</strong> <var>ε</var> is 2.4 for stars, 1.6 for planets and 1.25 for black holes. It stops the force diverging at close approach, which also stands in for the body’s finite size.</li>
+  <li><strong>Particle types:</strong> The bodies form a direct-summation N-body system, with at most 8 bodies. The dust grains and the two moons are massless test particles. They feel the bodies but exert no force back, so this is a restricted N-body problem.</li>
+  <li><strong>Initial binary:</strong> The star and planet start on a circular orbit around their shared centre of mass. The circular speed comes from setting centripetal acceleration equal to gravity:
+    <pre class="eq">v_c = √( G M r² / (r² + ε²)^(3/2) )</pre>
+    For the starting binary this gives about 8.9 units/s, an orbital period of roughly 7 s. Dust and moons are seeded at <var>v<sub>c</sub></var> with a ±3% spread, which gives them slightly eccentric orbits.</li>
+  <li><strong>Integrator:</strong> It uses semi-implicit (symplectic) Euler: <code>v += a·h</code>, then <code>x += v·h</code>, with 3 substeps per frame. It is only first-order accurate, but symplectic schemes keep energy error bounded instead of letting it drift. That keeps orbits looking stable for long runs.</li>
+  <li><strong>Non-conservative parts:</strong> Total energy and momentum are not exactly conserved. Unlike pairs, such as a star and a planet, use different softening lengths, so the two pairwise forces are not exactly equal and opposite. Mass changes when you scroll, the walls reflect bodies with restitution 0.6, and mergers are inelastic.</li>
+</ul>
+
+<h3>2. What the sheet represents</h3>
+<p>The sheet height is</p>
+<pre class="eq">z_s = −WELL_SCALE · m / √(r² + ε²)</pre>
+<p>which is proportional to the gravitational potential <var>Φ</var>. Its slope is therefore proportional to the force, and the dust and bodies are pulled by exactly the slope you see.</p>
+<p>In the weak-field limit of GR, the time–time metric component is <code>g₀₀ ≈ −(1 + 2Φ/c²)</code>. So this surface is a picture of gravitational time dilation. It is not the spatial curvature shown in the classic embedding diagram (Flamm’s paraboloid for a Schwarzschild black hole).</p>
+
+<h3>3. Mergers</h3>
+<p>When two bodies overlap, they merge in a perfectly inelastic collision. Position and velocity are the mass-weighted averages, so momentum is conserved and kinetic energy is lost. A black-hole pair also loses 5% of its mass:</p>
+<pre class="eq">M_f = 0.95 (m₁ + m₂)</pre>
+<p>This matches observation: GW150914 radiated about 3 M☉ out of roughly 65 M☉, around 4.6%.</p>
+
+<h3>4. Ripples: a damped wave equation</h3>
+<p>The ripples solve a 2-D damped wave equation on a 192×192 grid:</p>
+<pre class="eq">∂²h/∂t² = c_w² ∇²h − γ ∂h/∂t</pre>
+<ul>
+  <li><strong>Scheme:</strong> It is a 5-point Laplacian stepped with leapfrog, run on a fixed 240 Hz clock so it is independent of frame rate.</li>
+  <li><strong>Stability:</strong> The explicit 2-D scheme needs <code>c_w²Δt²/Δx² ≤ ½</code>, and the code uses 0.22, so it is stable.</li>
+  <li><strong>Speed:</strong> That works out to about 28 world units/s, roughly three times the orbital speed. This mirrors the physical case of waves travelling at <var>c</var>, much faster than the matter moving.</li>
+  <li><strong>Damping:</strong> The velocity is multiplied by 0.993 each step, so ripples fade over roughly a second. The edges are pinned to zero, which reflects waves back with inverted sign.</li>
+  <li><strong>Sources:</strong> Acceleration (<code>∝ m·|a|</code>), drags, mergers and bodies swallowing moons all add Gaussian impulses to the velocity field. This is a heuristic. Real gravitational waves come from the time-varying mass quadrupole, with power <code>∝ (G/5c⁵)⟨d³Q/dt³⟩²</code>.</li>
+  <li><strong>Coupling:</strong> The surface carries the ripples and the dust rides on it, but ripples do not feed back into the orbital dynamics.</li>
+</ul>
+
+<h3>5. Black-hole optics</h3>
+<p>These parts are closest to real GR, using the non-rotating Schwarzschild solution with the drawn radius <var>R</var> as the horizon radius <code>r_s = 2GM/c²</code>:</p>
+<ul>
+  <li><strong>Shadow:</strong> The critical impact parameter is <code>b_c = 3√3·GM/c² = (3√3/2) r_s ≈ 2.6 r_s</code>. Inside it the frame is black.</li>
+  <li><strong>Lensing:</strong> The composite pass uses the point-lens equation, so a pixel at distance <var>r<sub>img</sub></var> from the black hole’s centre shows the sky at <code>r_img − E²/r_img</code>. <code>E = 2.04 R</code> is tuned so the lensed image of a body of radius <var>R</var> ends at 2.6 <var>R</var>. A real strong-field black hole bends light more than this approximation, so it is a stylised version.</li>
+  <li><strong>Disk inner edge:</strong> It is cut at the innermost stable circular orbit, <code>6GM/c² = 3 r_s</code>.</li>
+  <li><strong>Disk rotation:</strong> <code>Ω ∝ r^(−3/2)</code>, which is Kepler’s third law.</li>
+  <li><strong>Brightness:</strong> The shift factor is <code>g = √(1 − 1.5/q) / (1 − β cos φ)</code>, with <code>q = r/r_s</code>. The numerator is the redshift of a circular orbit and the denominator is the Doppler shift. The local orbital speed is <code>β = √(0.5/(q − 1))</code>. Brightness scales as <code>g³</code>, so the approaching side of the disk glows and the receding side dims.</li>
+</ul>
+
+<h3>6. Where it departs from real physics</h3>
+<ul>
+  <li><strong>No true horizon:</strong> A softened Newtonian well has no event horizon, and the black hole is a compact attractor with a drawn “horizon”.</li>
+  <li><strong>Radii are artistic:</strong> <code>R ∝ √m</code> for all three kinds. A real Schwarzschild radius scales linearly with <var>m</var>, and main-sequence stars scale roughly as <var>m</var><sup>0.8</sup>.</li>
+  <li><strong>No spin:</strong> There are no spinning black holes, frame dragging, relativistic precession or gravitational redshift of the stars.</li>
+  <li><strong>No collisions among dust:</strong> The grains do not interact, so there are no accretion-disk viscosity effects.</li>
+  <li><strong>Photographic effects:</strong> The bloom, tone mapping, vignette, grain and chromatic aberration are camera effects, not physics. The nebula and star field are also purely decorative.</li>
+</ul>
+
+<h2 id="variables">Part 2. Variable definitions</h2>
+<p>The two parts of this page use consistent symbols. The sheet height is <var>z<sub>s</sub></var>, the integration substep is <var>h</var>, and the ripple field is <var>h(x, z, t)</var>, which appears only in the wave equation.</p>
+
+<h3>Conventions</h3>
+<div class="wide"><table>
+<thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Value / units</th></tr></thead>
+<tbody>
+<tr><td>world unit</td><td>Length unit of the scene</td><td>arbitrary</td></tr>
+<tr><td>s</td><td>Time unit, seconds of wall-clock time</td><td>s</td></tr>
+<tr><td><var>G</var></td><td>Gravitational constant in simulation units</td><td>520 (units³ / (mass·s²))</td></tr>
+<tr><td><var>m</var></td><td>Mass of a body</td><td>0.2 to 10 (code mass units)</td></tr>
+</tbody></table></div>
+
+<h3>1. Orbital dynamics</h3>
+<div class="wide"><table>
+<thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><var>Φ(r)</var></td><td>Gravitational potential of one body at distance <var>r</var> from it</td></tr>
+<tr><td><var>r</var></td><td>Distance from the source body to the point being evaluated</td></tr>
+<tr><td><var>ε</var></td><td>Softening length of the source body: 2.4 (star), 1.6 (planet), 1.25 (black hole), in world units</td></tr>
+<tr><td><var>a</var></td><td>Acceleration of the body or particle being pulled</td></tr>
+<tr><td><var>d</var></td><td>Displacement vector from the pulled point to the source body. Its length is |<var>d</var>|</td></tr>
+<tr><td><var>v<sub>c</sub></var></td><td>Circular orbital speed at radius <var>r</var>, in units/s</td></tr>
+<tr><td><var>M</var></td><td>Mass of the host body, or the total mass of the pair for the starting binary</td></tr>
+<tr><td><var>x</var>, <var>v</var></td><td>Position and velocity of a body or particle in the XZ plane</td></tr>
+<tr><td><var>h</var></td><td>Integration substep, <code>h = dt / 3</code>, at most 1/90 s</td></tr>
+</tbody></table></div>
+
+<h3>2. The sheet</h3>
+<div class="wide"><table>
+<thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><var>z<sub>s</sub></var></td><td>Drawn height of the sheet, <code>z_s = −WELL_SCALE · m / √(r² + ε²)</code></td></tr>
+<tr><td><code>WELL_SCALE</code></td><td>Vertical scale of the drawing, <code>DEPTH · ε_star = 6.5 × 2.4 = 15.6</code></td></tr>
+<tr><td><var>c</var></td><td>Speed of light</td></tr>
+<tr><td><var>g₀₀</var></td><td>Time–time component of the spacetime metric, in the weak-field limit</td></tr>
+</tbody></table></div>
+
+<h3>3. Mergers</h3>
+<div class="wide"><table>
+<thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><var>m₁</var>, <var>m₂</var></td><td>Masses of the two merging bodies</td></tr>
+<tr><td><var>M<sub>f</sub></var></td><td>Mass of the merged black hole</td></tr>
+</tbody></table></div>
+
+<h3>4. Ripples</h3>
+<div class="wide"><table>
+<thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><var>h(x, z, t)</var></td><td>Ripple height field on the grid (a different <var>h</var> from the time step above)</td></tr>
+<tr><td><var>c<sub>w</sub></var></td><td>Wave speed on the grid. <code>c_w² · Δt² / Δx² = 0.22</code> is the code’s <code>WAVE_C2</code>, so <var>c<sub>w</sub></var> ≈ 28 units/s</td></tr>
+<tr><td><var>Δx</var></td><td>Grid spacing, 48 / 192 = 0.25 units</td></tr>
+<tr><td><var>Δt</var></td><td>Wave time step, 1/240 s</td></tr>
+<tr><td><var>γ</var></td><td>Damping rate. The code multiplies velocity by 0.993 per step, so <var>γ</var> ≈ (1 − 0.993) × 240 ≈ 1.7 s⁻¹</td></tr>
+<tr><td><var>∇²</var></td><td>2-D Laplacian, the sum of second derivatives in x and z. In the code, a 5-point stencil</td></tr>
+<tr><td><var>Q</var></td><td>Mass quadrupole moment, which sources real gravitational waves</td></tr>
+<tr><td><var>d³Q/dt³</var></td><td>Third time derivative of <var>Q</var>, which sets the real radiated power</td></tr>
+</tbody></table></div>
+
+<h3>5. Black-hole optics</h3>
+<div class="wide"><table>
+<thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><var>r<sub>s</sub></var></td><td>Schwarzschild radius, <code>2GM/c²</code>. Here, the drawn horizon radius <var>R</var> = 0.3 + 0.22√<var>m</var></td></tr>
+<tr><td><var>b<sub>c</sub></var></td><td>Critical impact parameter, the shadow radius, ≈ 2.6 <var>r<sub>s</sub></var></td></tr>
+<tr><td><var>E</var></td><td>Einstein radius of the lens, 2.04 <var>R</var></td></tr>
+<tr><td><var>r<sub>img</sub></var></td><td>Distance of a pixel from the black hole’s centre on screen, in pixels</td></tr>
+<tr><td><var>q</var></td><td>Orbital radius in horizon radii, <code>q = r / r_s</code></td></tr>
+<tr><td><var>β</var></td><td>Local orbital speed as a fraction of <var>c</var>, <code>β = √(0.5 / (q − 1))</code></td></tr>
+<tr><td><var>φ</var></td><td>Angle between the disk gas’s velocity and the line of sight to the observer</td></tr>
+<tr><td><var>g</var></td><td>Frequency shift factor (gravitational redshift combined with the Doppler shift)</td></tr>
+<tr><td><var>Ω</var></td><td>Orbital angular velocity of the disk, ∝ <var>r</var><sup>−3/2</sup></td></tr>
+</tbody></table></div>
+
+<h3>6. Departures from real physics</h3>
+<div class="wide"><table>
+<thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><var>R</var></td><td>Drawn body radius. The code uses <var>R</var> ∝ √<var>m</var> for all three kinds</td></tr>
+</tbody></table></div>
+</body>
+</html>
