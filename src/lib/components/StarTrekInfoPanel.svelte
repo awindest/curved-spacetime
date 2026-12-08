@@ -1024,7 +1024,7 @@
 				</section>
 				<hr />
 				<section id="section-8">
-					<h3 class="half-pill section-8">08 - Denouement: Where it departs from real physics</h3>
+					<h3 class="half-pill section-8">08 - Dénouement: Where we depart from real physics</h3>
 					<ul>
 						<li>
 							<strong>No true horizon:</strong> A
