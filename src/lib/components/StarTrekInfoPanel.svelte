@@ -86,7 +86,10 @@
 	<!-- Top section: elbow column + header + bar row -->
 	<div class="top">
 		<div class="top-column">
-			<span>Curved-Spacetime Simulation</span>
+			<span>
+				<span class="full">Curved-Spacetime Simulation</span><span class="short">Spacetime</span>
+			</span>
+			<!-- <span>Curved-Spacetime Simulation</span> -->
 		</div>
 
 		<div class="top-main">
@@ -171,8 +174,18 @@
 				<hr />
 				<h3 class="tldr">TL;DR</h3>
 				<p class="lede">
-					A visual, animated &amp; interactive sketch of gravity, inspired by Einstein's general
-					relativity
+					A visual, animated &amp; interactive sketch of gravity, inspired by Einstein&apos;s theory
+					of general relativity.
+				</p>
+
+				<p class="lede">
+					<b>
+						Attribution: Original idea and code created by <a
+							href="https://github.com/Guillhermm/web-ai-experiments"
+						>
+							Guilherme Almeida Zeni
+						</a>
+					</b>
 				</p>
 				<hr />
 
@@ -458,11 +471,13 @@
 					</dl>
 					<p>
 						So the surface is a picture of gravitational time dilation. It is not the spatial
-						curvature shown in the classic embedding diagram (Flamm&apos;s paraboloid for a <a
-							href="https://en.wikipedia.org/wiki/Schwarzschild_radius"
+						curvature shown in the classic embedding diagram (<a
+							href="https://en.wikipedia.org/wiki/Schwarzschild_metric#Flamm's_paraboloid"
 						>
-							Schwarzschild
-						</a> black hole).
+							Flamm&apos;s paraboloid
+						</a>
+						for a <a href="https://en.wikipedia.org/wiki/Schwarzschild_radius"> Schwarzschild </a> black
+						hole).
 					</p>
 				</section>
 				<hr />
@@ -1012,8 +1027,9 @@
 					<h3 class="half-pill section-8">08 - Denouement: Where it departs from real physics</h3>
 					<ul>
 						<li>
-							<strong>No true horizon:</strong> A softened Newtonian well has no event horizon, and the
-							black hole is a compact attractor with a drawn “horizon”.
+							<strong>No true horizon:</strong> A
+							<a href="https://en.wikipedia.org/wiki/Newtonian_limit">softened Newtonian well</a> has
+							no event horizon, and the black hole is a compact attractor with a drawn “horizon”.
 						</li>
 						<li>
 							<strong>Radii are artistic:</strong> The code uses
@@ -1070,6 +1086,9 @@
 
 				<hr />
 				<img class="delta delta-footer" width="20" height="30" src={Delta} alt="" />
+				<div style="text-align: center;">
+					<p>Live Long and Prosper 🖖</p>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -1372,15 +1391,24 @@
 	}
 
 	/* Tighten up when the rail itself is short */
-	@container (height < 420px) {
+	@container (height < 480px) {
 		.seg {
 			padding: 0.2rem 0.5rem;
 			border-bottom-width: 2px;
 		}
 	}
-	@media (width <= 420px) {
+	.short {
+		display: none;
+	}
+	@media (width <= 480px) {
 		.seg {
 			font-size: max(12px, min(30cqw, calc(var(--h) * 0.5)));
+		}
+		.full {
+			display: none;
+		}
+		.short {
+			display: inline;
 		}
 	}
 	.bottom-main {
@@ -1587,7 +1615,8 @@
 		display: block;
 		margin: 1rem auto 0;
 		width: auto; /* was 5% */
-		height: 60px;
+		/* height: 60px; */
+		height: 3.75rem;
 	}
 
 	/* -------- Mathematical styles -------- */
@@ -1651,7 +1680,7 @@
 	}
 	dd {
 		margin: 0;
-		text-transform: none;
+		/* text-transform: none; */
 	}
 
 	/* -------- Hamburger Interactive Menu Icon -------- */
@@ -1742,7 +1771,7 @@
 	}
 	/* ---------- Small screens ---------- */
 
-	@media (width <= 420px) {
+	@media (width <= 480px) {
 		.info-panel {
 			--rail: 56px;
 			--radius: 36px;
