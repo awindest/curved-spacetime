@@ -1782,7 +1782,8 @@
 
 		.hop,
 		.banner .delta,
-		.close {
+		.close,
+		.top-column span {
 			display: none;
 		}
 		.info-content h3.half-pill {
